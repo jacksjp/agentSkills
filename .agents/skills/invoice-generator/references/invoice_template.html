@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoice</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f2f5;
+      padding: 40px 20px;
+      color: #2c2c2c;
+    }
+
+    .page {
+      background: #ffffff;
+      max-width: 820px;
+      margin: 0 auto;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.10);
+    }
+
+    /* ── Header band ── */
+    .header {
+      background: linear-gradient(135deg, #1a3a5c 0%, #2e6da4 100%);
+      color: #ffffff;
+      padding: 36px 40px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .header .company-name {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .header .company-sub {
+      font-size: 12px;
+      opacity: 0.75;
+      margin-top: 4px;
+    }
+
+    .header .invoice-label {
+      text-align: right;
+    }
+
+    .header .invoice-label h1 {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: #ffffff;
+    }
+
+    .header .invoice-label .inv-meta {
+      font-size: 12px;
+      opacity: 0.80;
+      margin-top: 6px;
+      line-height: 1.7;
+    }
+
+    /* ── Meta strip ── */
+    .meta-strip {
+      background: #e8f0fa;
+      padding: 14px 40px;
+      display: flex;
+      gap: 40px;
+      font-size: 13px;
+      border-bottom: 1px solid #d0daea;
+    }
+
+    .meta-strip .meta-item label {
+      font-weight: 600;
+      color: #1a3a5c;
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 2px;
+    }
+
+    .meta-strip .meta-item span,
+    .meta-strip .meta-item input {
+      color: #2c2c2c;
+      font-size: 13px;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+    }
+
+    .meta-strip .meta-item input[type="date"],
+    .meta-strip .meta-item input[type="number"] {
+      border-bottom: 1px dashed #aab8cc;
+      outline: none;
+      padding: 1px 4px;
+      width: 130px;
+    }
+
+    /* ── Addresses ── */
+    .addresses {
+      display: flex;
+      gap: 0;
+      padding: 28px 40px;
+      border-bottom: 1px solid #e8ecf2;
+    }
+
+    .address-block {
+      flex: 1;
+    }
+
+    .address-block + .address-block {
+      border-left: 1px solid #e8ecf2;
+      padding-left: 40px;
+    }
+
+    .address-block .addr-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #2e6da4;
+      margin-bottom: 10px;
+    }
+
+    .address-block p {
+      font-size: 13.5px;
+      line-height: 1.75;
+      color: #333;
+    }
+
+    /* ── Line items table ── */
+    .table-wrap {
+      padding: 0 40px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 24px;
+      font-size: 14px;
+    }
+
+    thead tr {
+      background: #1a3a5c;
+      color: #ffffff;
+    }
+
+    thead th {
+      padding: 11px 14px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    thead th:last-child { text-align: right; }
+
+    tbody tr:nth-child(even) { background: #f7f9fc; }
+
+    tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #e8ecf2;
+      vertical-align: middle;
+    }
+
+    tbody td:last-child { text-align: right; }
+
+    tbody td input {
+      border: none;
+      border-bottom: 1px dashed #aab8cc;
+      background: transparent;
+      font-family: inherit;
+      font-size: 14px;
+      color: #2c2c2c;
+      outline: none;
+      text-align: right;
+    }
+
+    tbody td input[id="hours"] { width: 70px; }
+    tbody td input[id="rate"]  { width: 80px; }
+
+    /* ── Totals ── */
+    .totals {
+      padding: 0 40px 28px;
+    }
+
+    .totals-table {
+      margin-left: auto;
+      width: 300px;
+      margin-top: 0;
+      font-size: 14px;
+    }
+
+    .totals-table td {
+      padding: 8px 14px;
+      border: none;
+    }
+
+    .totals-table td:last-child { text-align: right; font-weight: 600; }
+
+    .totals-table tr.subtotal td { color: #555; }
+    .totals-table tr.tax td { color: #555; }
+
+    .totals-table tr.grand-total {
+      background: #1a3a5c;
+      color: #ffffff;
+      border-radius: 4px;
+    }
+
+    .totals-table tr.grand-total td {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    /* ── Footer notes ── */
+    .notes {
+      background: #f7f9fc;
+      border-top: 1px solid #e0e8f0;
+      padding: 20px 40px 28px;
+      font-size: 12.5px;
+      color: #555;
+      line-height: 1.7;
+    }
+
+    .notes strong {
+      display: block;
+      color: #1a3a5c;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 6px;
+    }
+
+    .notes ul { padding-left: 18px; }
+    .notes ul li { margin-bottom: 2px; }
+
+    /* ── Pay period row ── */
+    .pay-period-row td {
+      color: #666;
+      font-size: 13px;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .page { box-shadow: none; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- Header -->
+    <div class="header">
+      <div>
+        <div class="company-name">Neon Maple Labs Inc.</div>
+        <div class="company-sub">88 Aurora Quay, Suite 420, Toronto, ON M5J 2N1</div>
+        <div class="company-sub">DemoSpark Billing &nbsp;|&nbsp; 416-555-0199</div>
+      </div>
+      <div class="invoice-label">
+        <h1>INVOICE</h1>
+        <div class="inv-meta">
+          GST/HST Reg #: 000000000 RT0000
+        </div>
+      </div>
+    </div>
+
+    <!-- Meta strip: invoice number, date, pay period -->
+    <div class="meta-strip">
+      <div class="meta-item">
+        <label>Invoice #</label>
+        <input id="invoiceNumber" type="number" min="1" value="4">
+      </div>
+      <div class="meta-item">
+        <label>Invoice Date</label>
+        <input id="invoiceDate" type="date" value="2026-04-30">
+      </div>
+      <div class="meta-item">
+        <label>Pay Period</label>
+        <input id="payPeriodFrom" type="date" value="2026-04-01"> &ndash; <input id="payPeriodTo" type="date" value="2026-04-30">
+      </div>
+    </div>
+
+    <!-- Bill To / From -->
+    <div class="addresses">
+      <div class="address-block">
+        <div class="addr-title">Bill To</div>
+        <p>
+          <strong>Starboard Pixel Works Ltd.</strong><br>
+          250 Harborline Ave, Floor 9<br>
+          Vancouver, BC V6B 3K9
+        </p>
+      </div>
+      <div class="address-block">
+        <div class="addr-title">End Client</div>
+        <p>
+          <strong>Rocket &amp; Pine Creative Co.</strong><br>
+          Product Innovation Studio
+        </p>
+      </div>
+    </div>
+
+    <!-- Line items -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th>Hours</th>
+            <th>Hourly Rate</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Professional Consulting Services</td>
+            <td style="text-align:right;">
+              <input id="hours" type="number" step="0.01" value="67.50">
+            </td>
+            <td style="text-align:right;">
+              $&nbsp;<input id="rate" type="number" step="0.01" value="150.00">
+            </td>
+            <td id="amount">$10,125.00</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Totals -->
+    <div class="totals">
+      <table class="totals-table">
+        <tbody>
+          <tr class="subtotal">
+            <td>Subtotal</td>
+            <td id="subtotal-display">$10,125.00</td>
+          </tr>
+          <tr class="tax">
+            <td>H.S.T. (13%)</td>
+            <td id="hst">$1,316.25</td>
+          </tr>
+          <tr class="grand-total">
+            <td>Total Amount Due</td>
+            <td id="total">$11,441.25</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Footer notes -->
+    <div class="notes">
+      <strong>Tax Notes</strong>
+      <ul>
+        <li>5% GST applies in: AB, BC, MB, NT, NU, QC, SK, YT</li>
+        <li>13% HST applies in: Ontario</li>
+        <li>15% HST applies in: NB, NL, NS, PEI</li>
+        <li>Enter 0 in the rate field above if your engagement is HST-exempt.</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <script>
+    function recalc() {
+      const hours = parseFloat(document.getElementById('hours').value) || 0;
+      const rate  = parseFloat(document.getElementById('rate').value)  || 0;
+      const amount = hours * rate;
+      const hst    = amount * 0.13;
+      const total  = amount + hst;
+      document.getElementById('amount').textContent          = `$${amount.toFixed(2)}`;
+      document.getElementById('subtotal-display').textContent = `$${amount.toFixed(2)}`;
+      document.getElementById('hst').textContent             = `$${hst.toFixed(2)}`;
+      document.getElementById('total').textContent           = `$${total.toFixed(2)}`;
+    }
+
+    function setMonthDates() {
+      const now   = new Date();
+      const year  = now.getFullYear();
+      const month = now.getMonth();
+      document.getElementById('invoiceDate').value    = now.toISOString().split('T')[0];
+      document.getElementById('payPeriodFrom').value  = new Date(year, month, 1).toISOString().split('T')[0];
+      document.getElementById('payPeriodTo').value    = new Date(year, month + 1, 0).toISOString().split('T')[0];
+    }
+
+    document.getElementById('hours').addEventListener('input', recalc);
+    document.getElementById('rate').addEventListener('input', recalc);
+
+    setMonthDates();
+    recalc();
+  </script>
+</body>
+</html>

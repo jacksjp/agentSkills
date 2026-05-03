@@ -1,0 +1,20 @@
+# Python virtual environment
+.venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Invoice generation intermediates
+invoice_*.html
+!.agents/skills/invoice-generator/references/invoice_template.html
+
+# Generated invoice PDFs
+Inv-*-*-*-*.pdf
+
+# Temporary Excel lock files
+~$*.xlsx
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
