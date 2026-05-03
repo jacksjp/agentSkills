@@ -146,8 +146,8 @@ details; those are already set in the template.
 |---|---|
 | `invoiceNumber` | `invoice_number` |
 | `invoiceDate` | today's date in YYYY-MM-DD format |
-| `payPeriodFrom` | first day of billing month (YYYY-MM-DD) |
-| `payPeriodTo` | last day of billing month (YYYY-MM-DD) |
+| `payPeriodFrom` | `StartDate` |
+| `payPeriodTo` | `EndDate` |
 | `hours` | `hours_worked` (2 decimal places) |
 | `rate` | `hourly_rate` (2 decimal places, default `150.00`) |
 
