@@ -57,7 +57,7 @@ The same workflow works in the **VS Code extension** — open a Claude Code chat
 
 ---
 
-### Claude.ai (Web)
+### Claude.ai (Web & Desktop App)
 
 > Reference: [Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
 
